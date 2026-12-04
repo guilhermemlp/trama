@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2 — orientação de cadastro
+
+- Ajusta a mensagem após solicitação de cadastro para não afirmar que um e-mail foi enviado quando o Auth pode estar tratando uma conta já existente.
+- Orienta o usuário a entrar caso já possua conta.
+
 ## 0.14.1 — correção visual da sincronização
 
 - Reorganiza o cartão de sincronização para ocupar a largura disponível, sem comprimir status, formulário ou painel da conta.
