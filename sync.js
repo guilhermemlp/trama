@@ -515,7 +515,9 @@
     canWriteLocal() {
       const storedSession = readJson(AUTH_KEY, null);
       const owner = localStorage.getItem(OWNER_KEY);
-      return !(storedSession?.user?.id && owner && storedSession.user.id !== owner);
+      if (!owner) return !storedSession?.access_token;
+      if (!storedSession?.access_token) return true;
+      return activeUserId === owner && storedSession.user?.id === owner && accountReady;
     }
   };
 
