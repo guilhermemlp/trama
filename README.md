@@ -1,6 +1,6 @@
 # Trama — Humor e contexto
 
-Versão 0.14.0 de um diário pessoal de humor e contexto, com armazenamento local-first e sincronização criptografada opcional via Supabase. O nome Trama representa os fios que podem ligar situações, pensamentos, emoções, respostas e consequências ao longo do tempo — sem presumir que exista uma explicação única para eles.
+Versão 0.14.2 de um diário pessoal de humor e contexto, com armazenamento local-first e sincronização criptografada opcional via Supabase. O nome Trama representa os fios que podem ligar situações, pensamentos, emoções, respostas e consequências ao longo do tempo — sem presumir que exista uma explicação única para eles.
 
 ## Executar localmente
 
@@ -11,6 +11,8 @@ python -m http.server 8000
 ```
 
 Abra `http://localhost:8000`. O modo PWA/offline exige servir os arquivos por HTTP e realizar a primeira visita online.
+
+A estrutura de pastas e as responsabilidades dos arquivos estão descritas em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Funcionalidades
 
@@ -61,4 +63,4 @@ O formato de dados continua na versão 3. A chave de armazenamento local foi man
 
 ## Verificação funcional
 
-Com o servidor local em execução, abra `http://localhost:8000/qa-runner.html` para executar a bateria assistida de verificações de compatibilidade, registro estruturado, recorrências, sequências e relatório.
+Com o servidor local em execução, abra `http://localhost:8000/tests/qa-runner.html` para executar a bateria assistida de verificações de compatibilidade, registro estruturado, recorrências, sequências e relatório. **Execute em uma janela anônima ou perfil separado:** o runner grava dados de teste no armazenamento local do mesmo domínio e pode substituir os registros desse navegador.

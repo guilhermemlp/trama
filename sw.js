@@ -1,5 +1,5 @@
-const CACHE = 'trama-static-v16';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './sync.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'trama-static-v17';
+const ASSETS = ['./', './index.html', './assets/css/styles.css', './assets/js/app.js', './assets/js/sync.js', './manifest.webmanifest', './assets/icons/icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

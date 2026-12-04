@@ -31,7 +31,7 @@
     // Fixtures version 2: sem a nova propriedade moments.
     localStorage.setItem(key, JSON.stringify({ version: 2, records: fixtures }));
     const frame = document.getElementById('app');
-    frame.src = './index.html';
+    frame.src = '../index.html';
     await new Promise((resolve, reject) => {
       frame.onload = resolve;
       setTimeout(() => reject(new Error('Tempo esgotado ao abrir o aplicativo')), 8000);
@@ -172,7 +172,7 @@
     assert('Relatório inclui sequência temporal antes e depois', doc.querySelector('#print-report')?.textContent.includes('Sequência ao redor de momentos intensos') && doc.querySelector('#print-report')?.textContent.includes('A tensão diminuiu'));
     assert('Relatório inclui expressões recorrentes e contexto', doc.querySelector('#print-report')?.textContent.includes('Expressões que se repetem') && doc.querySelector('#print-report')?.textContent.includes('Preciso resolver agora'));
     assert('Relatório inclui sequência completa das recorrências', doc.querySelector('#print-report')?.textContent.includes('Explorar sequência') && doc.querySelector('#print-report')?.textContent.includes('Antes · dia anterior') && doc.querySelector('#print-report')?.textContent.includes('Depois · dia seguinte'));
-    assert('Script de sincronização está carregado', Boolean(doc.querySelector('script[src="sync.js"]')));
+    assert('Script de sincronização está carregado', Boolean(doc.querySelector('script[src="assets/js/sync.js"]')));
     assert('Backup e exportações usam a marca Trama', doc.querySelector('#app-version')?.textContent === '0.14.2' && doc.title.includes('Trama'));
     assert('Relatório informa limites e natureza descritiva', doc.querySelector('#print-report')?.textContent.includes('Não constitui avaliação'));
     win.dispatchEvent(new win.Event('afterprint'));
