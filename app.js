@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'diario-humor-contexto-v1';
-const APP_VERSION = '0.14.0';
+const APP_VERSION = '0.14.1';
 const DATA_VERSION = 3;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
