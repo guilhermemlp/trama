@@ -1,4 +1,4 @@
-/* Trama Sync 0.14.0 — sync criptografada, isolada por conta e com controle de concorrência. */
+/* Trama Sync 0.14.1 — sync criptografada, isolada por conta e com controle de concorrência. */
 (() => {
   'use strict';
 
@@ -187,7 +187,7 @@
       // Preserve the previous account's local diary before changing the active dataset.
       writeJson(`${LOCAL_ACCOUNT_PREFIX}${owner}`, localPayload());
       const target = readJson(`${LOCAL_ACCOUNT_PREFIX}${userId}`, null);
-      writeJson(RECORDS_KEY, target || { version: 3, appVersion: '0.14.0', updatedAt: new Date().toISOString(), records: [] });
+      writeJson(RECORDS_KEY, target || { version: 3, appVersion: '0.14.1', updatedAt: new Date().toISOString(), records: [] });
     } else if (!owner) {
       // First authenticated account claims any pre-existing local-only diary on this device.
       localStorage.setItem(OWNER_KEY, userId);
@@ -353,7 +353,7 @@
   function saveLocal(records) {
     writeJson(RECORDS_KEY, {
       version: 3,
-      appVersion: '0.14.0',
+      appVersion: '0.14.1',
       updatedAt: new Date().toISOString(),
       records
     });
