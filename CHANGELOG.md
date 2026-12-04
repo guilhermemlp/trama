@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 — correção visual da sincronização
+
+- Reorganiza o cartão de sincronização para ocupar a largura disponível, sem comprimir status, formulário ou painel da conta.
+- Ajusta campos e botões para telas pequenas, com quebra responsiva e prevenção de transbordamento.
+- Atualiza o cache do service worker para garantir que os arquivos novos sejam carregados.
+
 ## 0.13.0 — Sincronização criptografada opcional
 
 - Adicionada autenticação Supabase por e-mail e senha com sessão persistente e renovação automática.
