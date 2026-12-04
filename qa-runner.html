@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Testes do Trama</title></head>
+<body>
+  <h1>Verificação funcional — Trama v0.13.0</h1>
+  <pre id="out">INICIANDO…</pre>
+  <iframe id="app" title="Aplicativo em teste" style="width:1200px;height:900px;border:0"></iframe>
+  <script>
+  (async () => {
+    const out = document.getElementById('out');
+    const results = [];
+    const assert = (name, ok, detail = '') => results.push({ name, ok: Boolean(ok), detail: String(detail || '') });
+    const key = 'diario-humor-contexto-v1';
+    const pad = n => String(n).padStart(2, '0');
+    const dateKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const today = new Date();
+    const fixtures = [];
+    for (const offset of [13, 12, 11, 10, 8, 6, 4, 2]) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - offset);
+      fixtures.push({
+        date: dateKey(date), mood: offset % 2 ? 2 : 4,
+        energy: offset % 3 ? 3 : null, tension: offset % 4 ? 2 : null,
+        intensity: offset % 2 ? 4 : 2,
+        emotions: offset % 2 ? ['Ansiedade'] : ['Tranquilidade'],
+        events: offset % 2 ? ['Cobrança ou prazo'] : ['Conquista ou boa notícia'],
+        contexts: offset % 2 ? ['Trabalho ou estudo'] : ['Exercício'],
+        notes: `QA nota ${offset}`, updatedAt: new Date().toISOString()
+      });
+    }
+    // Fixtures version 2: sem a nova propriedade moments.
+    localStorage.setItem(key, JSON.stringify({ version: 2, records: fixtures }));
+    const frame = document.getElementById('app');
+    frame.src = './index.html';
+    await new Promise((resolve, reject) => {
+      frame.onload = resolve;
+      setTimeout(() => reject(new Error('Tempo esgotado ao abrir o aplicativo')), 8000);
+    });
+    const win = frame.contentWindow;
+    let doc = win.document;
+    win.confirm = () => true;
+    win.print = () => { win.__printed = true; };
+    await new Promise(resolve => setTimeout(resolve, 180));
+
+    assert('Versão 0.13.0 carregada', doc.querySelector('#app-version').textContent === '0.13.0');
+    assert('Identidade Trama aplicada', doc.title === 'Trama — Humor e contexto' && doc.querySelector('.brand strong')?.textContent.trim() === 'trama');
+    assert('Painel de sincronização está disponível', Boolean(doc.querySelector('#sync-auth-form')) && Boolean(doc.querySelector('#sync-account-panel')));
+    assert('Login não exige OTP ou link mágico', doc.querySelector('#sync-password')?.type === 'password' && doc.querySelector('#sync-email')?.type === 'email');
+    assert('Sessão e frase de recuperação têm campos separados', Boolean(doc.querySelector('#sync-password')) && Boolean(doc.querySelector('#sync-passphrase')));
+    assert('Atalho de configurações está nomeado', doc.querySelector('.avatar-button')?.getAttribute('aria-label') === 'Abrir configurações');
+    assert('Campo de observação tem nome acessível', doc.querySelector('#notes')?.getAttribute('aria-label') === 'Observação do dia');
+    assert('Controles do calendário têm nomes acessíveis', doc.querySelector('#prev-month')?.getAttribute('aria-label') === 'Mês anterior' && doc.querySelector('#next-month')?.getAttribute('aria-label') === 'Próximo mês');
+    assert('Compatibilidade com backups v2', doc.querySelector('#total-records').textContent === '8');
+    assert('Ranking de emoções disponível', doc.querySelector('#emotion-ranking').textContent.includes('Ansiedade'));
+    assert('Ranking de acontecimentos disponível', doc.querySelector('#event-ranking').textContent.includes('Cobrança'));
+    assert('Gráfico de intensidade disponível', Boolean(doc.querySelector('#intensity-chart svg')));
+    assert('Gráfico de tensão disponível', Boolean(doc.querySelector('#tension-chart svg')));
+
+    doc.querySelector('.side-nav [data-view="history"]').click();
+    await new Promise(resolve => setTimeout(resolve, 60));
+    doc.querySelector('#history-list [data-open-record]')?.click();
+    const legacyDetail = doc.querySelector('#record-dialog-content').textContent;
+    assert('Registros antigos sem momentos abrem normalmente', Boolean(legacyDetail) && !legacyDetail.includes('MOMENTOS OBSERVADOS'));
+    doc.querySelector('#record-dialog form button').click();
+
+    doc.querySelector('#insights-range').value = '14';
+    doc.querySelector('#insights-range').dispatchEvent(new win.Event('change', { bubbles: true }));
+    assert('Janela de 14 dias', doc.querySelector('#mood-chart svg')?.getAttribute('aria-label').includes('14 dias'));
+    doc.querySelector('#insights-range').value = '90';
+    doc.querySelector('#insights-range').dispatchEvent(new win.Event('change', { bubbles: true }));
+    assert('Janela de 90 dias', doc.querySelector('#mood-chart svg')?.getAttribute('aria-label').includes('90 dias'));
+    assert('Eixo do gráfico diferencia dia e mês', doc.querySelector('#mood-chart')?.textContent.includes('/'));
+    assert('Área de comparações exploratórias disponível', Boolean(doc.querySelector('#association-list')));
+    assert('Resumo de momentos disponível', doc.querySelector('#moment-insight-metrics').textContent.includes('Momentos registrados'));
+    assert('Não inventa associações com amostra insuficiente', doc.querySelector('#association-list').textContent.includes('Ainda não há dados suficientes'));
+
+    // Reescreve a base com grupos suficientes para validar uma comparação conhecida.
+    const associationFixtures = [];
+    for (let offset = 13; offset >= 2; offset -= 1) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - offset);
+      const marked = offset >= 8;
+      associationFixtures.push({
+        date: dateKey(date), mood: marked ? 2 : 4,
+        energy: marked ? 2 : 4, tension: marked ? 4 : 2, intensity: null,
+        emotions: [],
+        events: [],
+        contexts: [marked ? 'Trabalho' : 'Descanso'],
+        moments: [{ situation:'Prazo', thoughts:'Preciso resolver agora', feelings:'Ansiedade', urge:'Evitar', urgeIntensity: marked ? 4 : 2, response:'Esperei alguns minutos', after:'A tensão diminuiu', helpful:'Fiz uma pausa' }], notes:'', updatedAt:''
+      });
+    }
+    localStorage.setItem(key, JSON.stringify({ version: 3, records: associationFixtures }));
+    const reloaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+    win.location.reload();
+    await reloaded;
+    doc = win.document;
+    await new Promise(resolve => setTimeout(resolve, 100));
+    win.confirm = () => true;
+    win.print = () => { win.__printed = true; };
+    doc.querySelector('.side-nav [data-view="insights"]').click();
+    const associationText = doc.querySelector('#association-list').textContent;
+    assert('Compara grupos com e sem marcador', associationText.includes('Trabalho') && associationText.includes('2,0/5') && associationText.includes('4,0/5'));
+    assert('Compara intensidade média das vontades', associationText.includes('Intensidade da vontade') && associationText.includes('4,0/5') && associationText.includes('2,0/5'));
+    assert('Exibe tamanho de cada amostra', associationText.includes('6 dias') && associationText.includes('6 dias'));
+    assert('Resumo calcula momentos e intensidade', doc.querySelector('#moment-insight-metrics').textContent.includes('12') && doc.querySelector('#moment-insight-metrics').textContent.includes('3,0/5') && doc.querySelector('#moment-insight-metrics').textContent.includes('6'));
+    assert('Linha do tempo identifica dias com intensidade 4 ou 5', doc.querySelectorAll('#temporal-sequence-list [data-temporal-event-day]').length === 6);
+    assert('Linha do tempo separa dia anterior, momento e dia seguinte', doc.querySelector('#temporal-sequence-list').textContent.includes('Antes · dia anterior') && doc.querySelector('#temporal-sequence-list').textContent.includes('Momento · mesmo dia') && doc.querySelector('#temporal-sequence-list').textContent.includes('Depois · dia seguinte'));
+    assert('Linha do tempo preserva a sequência relatada', doc.querySelector('#temporal-sequence-list').textContent.includes('Preciso resolver agora') && doc.querySelector('#temporal-sequence-list').textContent.includes('Esperei alguns minutos') && doc.querySelector('#temporal-sequence-list').textContent.includes('A tensão diminuiu'));
+    assert('Resumo temporal apresenta amostras por etapa', doc.querySelector('#temporal-sequence-summary').textContent.includes('Dia anterior') && doc.querySelector('#temporal-sequence-summary').textContent.includes('Dia seguinte'));
+    assert('Seção de recorrências literais disponível', Boolean(doc.querySelector('#repeated-expression-list')));
+    assert('Frase repetida em dias diferentes identificada', doc.querySelector('#repeated-expression-list').textContent.includes('Preciso resolver agora') && doc.querySelector('#repeated-expression-list').textContent.includes('12 dias'));
+    assert('Recorrência mantém a categoria do campo', doc.querySelector('#repeated-expression-list').textContent.includes('Pensamentos'));
+    const firstRecurrence = doc.querySelector('#repeated-expression-list .repeated-expression-item');
+    const firstOccurrenceSequence = firstRecurrence?.querySelector('.repeated-sequence-details');
+    assert('Cada ocorrência oferece exploração da sequência', Boolean(firstOccurrenceSequence) && firstOccurrenceSequence.querySelector('summary')?.textContent.includes('antes, durante e depois'));
+    firstOccurrenceSequence?.querySelector('summary')?.click();
+    assert('Sequência recorrente apresenta as três etapas', firstOccurrenceSequence?.textContent.includes('Antes · dia anterior') && firstOccurrenceSequence?.textContent.includes('Durante · dia do registro') && firstOccurrenceSequence?.textContent.includes('Depois · dia seguinte'));
+    assert('Expressão recorrente fica destacada no momento correspondente', Boolean(firstOccurrenceSequence?.querySelector('.recurrence-matched-moment .recurrence-match-field')) && firstOccurrenceSequence.textContent.includes('expressão recorrente'));
+    assert('Sequência mantém os outros momentos do dia como contexto', firstOccurrenceSequence?.textContent.includes('Esperei alguns minutos') && firstOccurrenceSequence?.textContent.includes('A tensão diminuiu'));
+
+    doc.querySelector('.side-nav [data-view="entry"]').click();
+    await new Promise(resolve => setTimeout(resolve, 80));
+    doc.querySelector('input[name="mood"][value="4"]').checked = true;
+    doc.querySelector('#intensity-enabled').checked = true;
+    doc.querySelector('#intensity').value = '4';
+    doc.querySelector('#intensity').disabled = false;
+    doc.querySelector('input[name="emotions"][value="Ansiedade"]').checked = true;
+    doc.querySelector('input[name="events"][value="Mudança de planos"]').checked = true;
+    doc.querySelector('input[name="contexts"][value="Hiperfoco"]').checked = true;
+
+    doc.querySelector('#moments-panel > summary').click();
+    doc.querySelector('#add-moment').click();
+    const moment = {
+      situation: 'Recebi uma mensagem inesperada',
+      thoughts: 'Interpretei que havia algo errado',
+      feelings: 'Ansiedade e insegurança',
+      urge: 'Quis responder imediatamente',
+      response: 'Esperei alguns minutos',
+      after: 'A ansiedade diminuiu',
+      helpful: 'Afastei o celular por um momento'
+    };
+    Object.entries(moment).forEach(([field, value]) => {
+      const input = doc.querySelector(`[data-moment-field="${field}"]`);
+      input.value = value;
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    });
+    doc.querySelector('[data-moment-field="urgeIntensity"]').value = '4';
+    doc.querySelector('[data-moment-field="urgeIntensity"]').dispatchEvent(new win.Event('change', { bubbles: true }));
+    doc.querySelector('#entry-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const saved = JSON.parse(localStorage.getItem(key)).records.find(record => record.date === dateKey(today));
+    assert('Salva humor e dimensões opcionais', saved?.mood === 4 && saved?.energy === null && saved?.intensity === 4);
+    assert('Salva o momento estruturado', saved?.moments?.length === 1 && saved.moments[0].thoughts === moment.thoughts);
+    assert('Salva intensidade da vontade', saved?.moments?.[0]?.urgeIntensity === 4);
+    assert('Salva emoções, acontecimentos e fatores', saved?.emotions.includes('Ansiedade') && saved?.events.includes('Mudança de planos') && saved?.contexts.includes('Hiperfoco'));
+
+    doc.querySelector('.side-nav [data-view="history"]').click();
+    await new Promise(resolve => setTimeout(resolve, 60));
+    doc.querySelector(`#history-list [data-open-record="${dateKey(today)}"]`)?.click();
+    const detail = doc.querySelector('#record-dialog-content').textContent;
+    assert('Detalhe mostra etapas do momento', detail.includes(moment.thoughts) && detail.includes(moment.after));
+    assert('Detalhe mostra intensidade da vontade', detail.includes('Intensidade da vontade'));
+    doc.querySelector('#record-dialog form button').click();
+    doc.querySelector('#history-search').value = 'afastei o celular';
+    doc.querySelector('#history-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    assert('Busca encontra texto dentro dos momentos', doc.querySelector('#history-count').textContent.startsWith('1 de'));
+
+    doc.querySelector('.side-nav [data-view="insights"]').click();
+    doc.querySelector('#prepare-report').click();
+    assert('Relatório imprimível é gerado', win.__printed === true && doc.querySelector('#print-report')?.textContent.includes(moment.situation));
+    assert('Relatório inclui comparações exploratórias', doc.querySelector('#print-report')?.textContent.includes('Comparações exploratórias') && doc.querySelector('#print-report')?.textContent.includes('Trabalho'));
+    assert('Relatório inclui sequência temporal antes e depois', doc.querySelector('#print-report')?.textContent.includes('Sequência ao redor de momentos intensos') && doc.querySelector('#print-report')?.textContent.includes('A tensão diminuiu'));
+    assert('Relatório inclui expressões recorrentes e contexto', doc.querySelector('#print-report')?.textContent.includes('Expressões que se repetem') && doc.querySelector('#print-report')?.textContent.includes('Preciso resolver agora'));
+    assert('Relatório inclui sequência completa das recorrências', doc.querySelector('#print-report')?.textContent.includes('Explorar sequência') && doc.querySelector('#print-report')?.textContent.includes('Antes · dia anterior') && doc.querySelector('#print-report')?.textContent.includes('Depois · dia seguinte'));
+    assert('Script de sincronização está carregado', Boolean(doc.querySelector('script[src="sync.js"]')));
+    assert('Backup e exportações usam a marca Trama', doc.querySelector('#app-version')?.textContent === '0.13.0' && doc.title.includes('Trama'));
+    assert('Relatório informa limites e natureza descritiva', doc.querySelector('#print-report')?.textContent.includes('Não constitui avaliação'));
+    win.dispatchEvent(new win.Event('afterprint'));
+    assert('Relatório limpa o conteúdo temporário após impressão', !doc.querySelector('#print-report'));
+    assert('Botão de relatório continua disponível após impressão', Boolean(doc.querySelector('#prepare-report')));
+
+    const passed = results.filter(result => result.ok).length;
+    out.textContent = JSON.stringify({ passed, total: results.length, failed: results.filter(result => !result.ok), results }, null, 2);
+    out.style.color = passed === results.length ? 'darkgreen' : 'darkred';
+  })().catch(error => {
+    document.getElementById('out').textContent = `FALHA NO TESTE: ${error.stack || error}`;
+    document.getElementById('out').style.color = 'darkred';
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Trama — um espaço simples para observar humor, emoções, momentos e contexto ao longo do tempo.">
+  <title>Trama — Humor e contexto</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="Trama, início">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 13.5h24M20 7v26M10 26c4.5-9 15.5-9 20 0M10 14c4.5 9 15.5 9 20 0"/></svg></span>
+        <span><strong>trama</strong><small>humor & contexto</small></span>
+      </a>
+      <nav class="side-nav">
+        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span>Início</button>
+        <button class="nav-link" data-view="entry"><span class="nav-icon">＋</span>Novo registro</button>
+        <button class="nav-link" data-view="history"><span class="nav-icon">▦</span>Histórico</button>
+        <button class="nav-link" data-view="insights"><span class="nav-icon">⌁</span>Evolução</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><span>Registros locais com sincronização criptografada opcional.</span></div>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Configurações</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 13.5h24M20 7v26M10 26c4.5-9 15.5-9 20 0M10 14c4.5 9 15.5 9 20 0"/></svg></span><strong>trama</strong></div>
+        <div class="topbar-date" id="today-label"></div>
+        <button class="avatar-button" data-view="settings" aria-label="Abrir configurações" title="Configurações">⚙</button>
+      </header>
+
+      <section class="view active" id="view-home" aria-labelledby="home-title">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow" id="home-greeting">UM ESPAÇO PARA SE OBSERVAR</p>
+            <h1 id="home-title">Como você está hoje?</h1>
+            <p class="subheading">Não precisa explicar tudo. Comece pelo que consegue perceber.</p>
+          </div>
+          <div class="date-chip" id="home-date"></div>
+        </div>
+        <div class="home-grid">
+          <article class="card checkin-card">
+            <div class="card-heading">
+              <div><span class="section-kicker">CHECK-IN DIÁRIO</span><h2>Seu registro de hoje</h2></div>
+              <span class="soft-badge" id="today-status">Ainda não registrado</span>
+            </div>
+            <div id="today-summary" class="today-summary">
+              <div class="empty-mood">—</div>
+              <div><strong>Um registro de cada vez.</strong><p>Marque seu humor, sua energia e o que fez parte do dia.</p></div>
+            </div>
+            <button class="button button-primary" data-view="entry" id="home-entry-button">Fazer meu registro <span>→</span></button>
+          </article>
+          <article class="card glance-card">
+            <div class="card-heading"><div><span class="section-kicker">VISÃO GERAL</span><h2>Seu acompanhamento</h2></div></div>
+            <div class="metric-row">
+              <div><span class="metric-value" id="total-records">0</span><span class="metric-label">registros</span></div>
+              <div><span class="metric-value" id="month-records">0</span><span class="metric-label">neste mês</span></div>
+            </div>
+            <p class="muted small month-summary" id="month-progress-label">Seus registros não precisam ser consecutivos.</p>
+            <button class="text-button" data-view="history">Ver histórico <span>→</span></button>
+          </article>
+        </div>
+        <article class="card week-card">
+          <div class="card-heading"><div><span class="section-kicker">SEM COBRANÇA DE SEQUÊNCIA</span><h2>Últimos 7 dias</h2></div><span class="chart-hint" id="week-count">0 registros</span></div>
+          <div class="week-strip" id="week-strip" aria-label="Resumo dos últimos sete dias"></div>
+          <p class="week-caption" id="week-caption">Dias sem registro não são interpretados como dias ruins. Você pode retomar quando fizer sentido.</p>
+        </article>
+        <div class="section-title-row"><div><span class="section-kicker">RECENTEMENTE</span><h2>Últimos registros</h2></div><button class="text-button" data-view="history">Ver todos →</button></div>
+        <div class="recent-list" id="recent-list"></div>
+        <div class="gentle-note"><span>✳</span><p>Este diário é uma ferramenta de observação pessoal. Um registro isolado não define como você está, e dias sem registro também fazem parte da vida.</p></div>
+      </section>
+
+      <section class="view" id="view-entry" aria-labelledby="entry-title">
+        <div class="page-heading"><div><p class="eyebrow">CHECK-IN</p><h1 id="entry-title">Registrar meu dia</h1><p class="subheading">Preencha o que fizer sentido. O restante pode ficar em branco.</p></div></div>
+        <div class="record-guide" role="note"><strong>Para diferenciar:</strong> humor = avaliação geral; emoções = o que você sentiu; intensidade = o quanto sentiu; energia e tensão = percepções do corpo; acontecimentos = situações pontuais; fatores = hábitos e condições do dia.</div>
+        <form id="entry-form" class="entry-layout">
+          <div class="entry-main">
+            <article class="card form-card">
+              <div class="field-heading"><div><span class="step-number">01</span><div><h2 id="mood-question">Como ficou seu humor no geral?</h2><p>Uma avaliação ampla do dia, não uma emoção isolada.</p></div></div><span class="optional-label">Obrigatório</span></div>
+              <div class="mood-options" id="mood-options" role="radiogroup" aria-labelledby="mood-question">
+                <label class="mood-option"><input type="radio" name="mood" value="1" required><span class="mood-face">😣</span><span class="mood-name">Muito mal</span></label>
+                <label class="mood-option"><input type="radio" name="mood" value="2"><span class="mood-face">🙁</span><span class="mood-name">Mal</span></label>
+                <label class="mood-option"><input type="radio" name="mood" value="3"><span class="mood-face">😐</span><span class="mood-name">Neutro</span></label>
+                <label class="mood-option"><input type="radio" name="mood" value="4"><span class="mood-face">🙂</span><span class="mood-name">Bem</span></label>
+                <label class="mood-option"><input type="radio" name="mood" value="5"><span class="mood-face">😄</span><span class="mood-name">Muito bem</span></label>
+              </div>
+            </article>
+
+            <article class="card form-card">
+              <div class="field-heading"><div><span class="step-number">02</span><div><h2>Como você percebeu seu corpo?</h2><p>Energia e tensão são dimensões diferentes do humor.</p></div></div><span class="optional-label">Opcional</span></div>
+              <div class="range-field"><div class="range-label"><label for="energy">Energia</label><output id="energy-output">Não informado</output></div><label class="range-enable"><input id="energy-enabled" type="checkbox"><span>Adicionar energia</span></label><input id="energy" name="energy" type="range" min="1" max="5" value="3" disabled><div class="range-ends"><span>Muito baixa</span><span>Muito alta</span></div></div>
+              <div class="range-field"><div class="range-label"><label for="tension">Tensão percebida</label><output id="tension-output">Não informado</output></div><label class="range-enable"><input id="tension-enabled" type="checkbox"><span>Adicionar tensão percebida</span></label><input id="tension" name="tension" type="range" min="1" max="5" value="3" disabled><div class="range-ends"><span>Baixa</span><span>Muito alta</span></div></div>
+            </article>
+
+            <details class="card form-card optional-panel" id="emotions-panel">
+              <summary class="field-heading disclosure-heading">
+                <div><span class="step-number">03</span><div><h2>Que emoções ou estados internos você percebeu?</h2><p>Escolha palavras que descrevam como se sentiu.</p></div></div>
+                <span class="disclosure-meta"><span id="emotion-selection-count">Nenhuma selecionada</span><span class="disclosure-indicator" aria-hidden="true">⌄</span></span>
+              </summary>
+              <div class="disclosure-body">
+                <div class="chip-group" id="emotion-options">
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Alegria"><span>Alegria</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Tranquilidade"><span>Tranquilidade</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Motivação"><span>Motivação</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Entusiasmo"><span>Entusiasmo</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Alívio"><span>Alívio</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Esperança"><span>Esperança</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Tristeza"><span>Tristeza</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Ansiedade"><span>Ansiedade</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Medo"><span>Medo</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Irritabilidade"><span>Irritabilidade</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Frustração"><span>Frustração</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Desânimo"><span>Desânimo</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Vazio"><span>Vazio</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Solidão"><span>Solidão</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Insegurança"><span>Insegurança</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Culpa"><span>Culpa</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Vergonha"><span>Vergonha</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Agitação"><span>Agitação</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Cansaço"><span>Cansaço</span></label>
+                  <label class="choice-chip"><input type="checkbox" name="emotions" value="Confusão"><span>Confusão</span></label>
+                </div>
+                <div class="range-field intensity-field">
+                  <div class="range-label"><label for="intensity">Intensidade emocional</label><output id="intensity-output">Não informado</output></div>
+                  <label class="range-enable"><input id="intensity-enabled" type="checkbox"><span>Informar intensidade geral</span></label>
+                  <input id="intensity" name="intensity" type="range" min="1" max="5" value="3" disabled>
+                  <div class="range-ends"><span>Muito leve</span><span>Muito forte</span></div>
+                  <p class="field-help">Indica o quanto as emoções escolhidas foram intensas, não se foram boas ou ruins.</p>
+                </div>
+              </div>
+            </details>
+
+            <details class="card form-card optional-panel" id="events-panel">
+              <summary class="field-heading disclosure-heading">
+                <div><span class="step-number">04</span><div><h2>Aconteceu algo relevante?</h2><p>Situações concretas que marcaram o dia.</p></div></div>
+                <span class="disclosure-meta"><span id="event-selection-count">Nenhum acontecimento</span><span class="disclosure-indicator" aria-hidden="true">⌄</span></span>
+              </summary>
+              <div class="chip-group disclosure-body" id="event-options">
+                <label class="choice-chip"><input type="checkbox" name="events" value="Mudança de planos"><span>Mudança de planos</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Conflito ou desentendimento"><span>Conflito ou desentendimento</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Cobrança ou prazo"><span>Cobrança ou prazo</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Conquista ou boa notícia"><span>Conquista ou boa notícia</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Perda ou frustração"><span>Perda ou frustração</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Situação inesperada"><span>Situação inesperada</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Encontro importante"><span>Encontro importante</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Decisão difícil"><span>Decisão difícil</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Crítica ou rejeição percebida"><span>Crítica ou rejeição percebida</span></label>
+                <label class="choice-chip"><input type="checkbox" name="events" value="Transição ou mudança"><span>Transição ou mudança</span></label>
+              </div>
+            </details>
+
+            <details class="card form-card optional-panel" id="contexts-panel">
+              <summary class="field-heading disclosure-heading">
+                <div><span class="step-number">05</span><div><h2>Quais fatores fizeram parte do dia?</h2><p>Hábitos, condições e experiências recorrentes — não acontecimentos pontuais.</p></div></div>
+                <span class="disclosure-meta"><span id="context-selection-count">Nenhum fator selecionado</span><span class="disclosure-indicator" aria-hidden="true">⌄</span></span>
+              </summary>
+              <div class="context-groups disclosure-body">
+                <div class="context-group"><h3>Rotina e corpo</h3><div class="chip-group compact"><label class="choice-chip"><input type="checkbox" name="contexts" value="Sono adequado"><span>Sono adequado</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Sono ruim"><span>Sono ruim</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Exercício"><span>Exercício</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Alimentação irregular"><span>Alimentação irregular</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Descanso"><span>Descanso</span></label></div></div>
+                <div class="context-group"><h3>Relações e ambiente</h3><div class="chip-group compact"><label class="choice-chip"><input type="checkbox" name="contexts" value="Socialização"><span>Socialização</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Isolamento"><span>Isolamento</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Apoio recebido"><span>Apoio recebido</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Trabalho ou estudo"><span>Trabalho ou estudo</span></label></div></div>
+                <div class="context-group"><h3>Atenção e autorregulação</h3><div class="chip-group compact"><label class="choice-chip"><input type="checkbox" name="contexts" value="Sobrecarga sensorial"><span>Sobrecarga sensorial</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Sobrecarga mental"><span>Sobrecarga mental</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Dificuldade de iniciar tarefas"><span>Dificuldade de iniciar tarefas</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Hiperfoco"><span>Hiperfoco</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Impulsividade"><span>Impulsividade</span></label><label class="choice-chip"><input type="checkbox" name="contexts" value="Ruminação"><span>Ruminação</span></label></div></div>
+              </div>
+            </details>
+
+            <details class="card form-card optional-panel" id="moments-panel">
+              <summary class="field-heading disclosure-heading">
+                <div><span class="step-number">06</span><div><h2>Quer entender melhor algum momento?</h2><p>Registre uma situação específica, sem precisar preencher todas as etapas.</p></div></div>
+                <span class="disclosure-meta"><span id="moment-count">Nenhum momento</span><span class="disclosure-indicator" aria-hidden="true">⌄</span></span>
+              </summary>
+              <div class="disclosure-body">
+                <div class="moment-intro"><strong>Uma sequência para observar, não para se julgar.</strong><span>O que aconteceu antes → o que passou pela cabeça → o que sentiu ou quis fazer → como respondeu → o que veio depois.</span></div>
+                <div id="moments-list" class="moments-list"></div>
+                <button class="button button-secondary" type="button" id="add-moment">＋ Adicionar momento</button>
+                <p class="field-help">Até 5 momentos por dia. Você pode registrar apenas o que lembrar agora e completar depois.</p>
+              </div>
+            </details>
+
+            <details class="card form-card optional-panel" id="notes-panel">
+              <summary class="field-heading disclosure-heading">
+                <div><span class="step-number">07</span><div><h2>Quer deixar alguma observação?</h2><p>Uma frase já é suficiente. Você também pode não escrever nada.</p></div></div>
+                <span class="disclosure-meta"><span id="notes-status">Sem observação</span><span class="disclosure-indicator" aria-hidden="true">⌄</span></span>
+              </summary>
+              <div class="disclosure-body">
+                <textarea id="notes" name="notes" aria-label="Observação do dia" rows="4" maxlength="3000" placeholder="O que aconteceu? O que passou pela sua cabeça? Tem algo que gostaria de lembrar?"></textarea>
+                <div class="textarea-footer"><span>Seu texto fica salvo apenas neste dispositivo.</span><span id="notes-count">0 / 3000</span></div>
+              </div>
+            </details>
+          </div>
+          <aside class="entry-aside">
+            <article class="card date-card"><label for="entry-date">Data do registro</label><input id="entry-date" name="date" type="date" required><p>Você pode registrar dias anteriores. Ao mudar a data de um registro, ele será movido; se já houver outro na data de destino, o app pedirá confirmação.</p></article>
+            <div class="save-panel"><p>Não precisa preencher tudo. O registro pode ser simples.</p><button class="button button-primary full-width" type="submit" id="save-entry">Salvar registro <span>→</span></button><button class="button button-quiet full-width" type="button" id="cancel-entry">Cancelar</button></div>
+          </aside>
+        </form>
+      </section>
+
+      <section class="view" id="view-history" aria-labelledby="history-title">
+        <div class="page-heading"><div><p class="eyebrow">LINHA DO TEMPO</p><h1 id="history-title">Seu histórico</h1><p class="subheading">Consulte, releia e edite seus registros.</p></div><button class="button button-primary" data-view="entry">＋ Novo registro</button></div>
+        <article class="card calendar-card">
+          <div class="calendar-head"><button class="icon-button" id="prev-month" aria-label="Mês anterior">←</button><h2 id="calendar-month"></h2><button class="icon-button" id="next-month" aria-label="Próximo mês">→</button></div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+          <div class="calendar-legend"><span><i class="legend-dot mood-low"></i> Humor difícil</span><span><i class="legend-dot mood-mid"></i> Intermediário</span><span><i class="legend-dot mood-high"></i> Humor positivo</span></div>
+        </article>
+        <div class="history-search-row">
+          <label class="history-search" for="history-search"><span aria-hidden="true">⌕</span><input id="history-search" type="search" placeholder="Buscar em emoções, contexto ou anotações" autocomplete="off"><button id="clear-history-search" type="button" aria-label="Limpar busca" hidden>×</button></label>
+        </div>
+        <div class="section-title-row"><div><span class="section-kicker">REGISTROS</span><h2 id="history-list-title">Todos os registros</h2></div><span class="muted small" id="history-count">0 registros</span></div>
+        <div class="history-list" id="history-list"></div>
+      </section>
+
+      <section class="view" id="view-insights" aria-labelledby="insights-title">
+        <div class="page-heading"><div><p class="eyebrow">OBSERVAÇÃO AO LONGO DO TEMPO</p><h1 id="insights-title">Sua evolução</h1><p class="subheading">Visualize seus registros sem transformar variações em julgamentos.</p></div></div>
+        <div class="insights-toolbar">
+          <label for="insights-range">Período de análise</label>
+          <select id="insights-range"><option value="14">Últimos 14 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><button class="button button-secondary report-button" id="prepare-report" type="button">Preparar relatório ↗</button>
+        </div>
+        <div class="insight-metrics" id="insight-metrics"></div>
+        <article class="card period-summary-card" id="period-summary" aria-live="polite"></article>
+        <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker" id="mood-chart-period">ÚLTIMOS 30 DIAS</span><h2>Humor registrado</h2></div><span class="chart-hint">Escala de 1 a 5</span></div><div class="chart-area" id="mood-chart"></div></article>
+        <div class="insights-grid">
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">PERCEPÇÃO DO CORPO</span><h2>Energia</h2></div></div><div class="chart-area compact-chart" id="energy-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">INTENSIDADE</span><h2>Intensidade emocional</h2></div></div><div class="chart-area compact-chart" id="intensity-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">PERCEPÇÃO DO CORPO</span><h2>Tensão percebida</h2></div></div><div class="chart-area compact-chart" id="tension-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">EMOÇÕES</span><h2>Mais registradas</h2></div></div><div id="emotion-ranking" class="ranking-list"></div><p class="ranking-footnote">Contagem de dias em que cada emoção foi selecionada.</p></article>
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">FATORES DO DIA</span><h2>Mais presentes</h2></div></div><div id="context-ranking" class="ranking-list"></div><p class="ranking-footnote">Contagem de dias em que cada fator foi selecionado.</p></article>
+          <article class="card chart-card"><div class="card-heading"><div><span class="section-kicker">ACONTECIMENTOS</span><h2>Mais registrados</h2></div></div><div id="event-ranking" class="ranking-list"></div><p class="ranking-footnote">Contagem de dias em que cada tipo de acontecimento foi selecionado.</p></article>
+        </div>
+        <article class="card association-card">
+          <div class="card-heading"><div><span class="section-kicker">COMPARAÇÕES EXPLORATÓRIAS</span><h2>O que apareceu junto?</h2></div></div>
+          <p class="association-intro">Compara as médias nos dias em que um marcador apareceu com outros dias em que a mesma dimensão também foi preenchida. Para intensidade da vontade, usa a média dos momentos pontuados em cada dia.</p>
+          <div id="association-list" class="association-list" aria-live="polite"></div>
+          <p class="association-footnote">Uma diferença é destacada somente com pelo menos três dias em cada grupo e a partir de 0,5 ponto. A intensidade da vontade considera a média dos momentos pontuados em cada dia. Isso não demonstra causa ou efeito; campos vazios ficam fora da comparação.</p>
+        </article>
+        <article class="card moment-insights-card">
+          <div class="card-heading"><div><span class="section-kicker">CADEIA DO MOMENTO</span><h2>Momentos observados</h2></div></div>
+          <div id="moment-insight-metrics" class="moment-insight-metrics"></div>
+          <p class="association-footnote">A intensidade se refere à vontade ou impulso informada em cada momento, não ao comportamento realizado.</p>
+        </article>
+        <article class="card temporal-insights-card">
+          <div class="card-heading"><div><span class="section-kicker">SEQUÊNCIA TEMPORAL</span><h2>O que aconteceu ao redor?</h2></div></div>
+          <p class="association-intro">Para cada dia com vontade ou impulso pontuado em 4 ou 5, observamos o registro do dia anterior, o que foi descrito no próprio momento e o registro do dia seguinte.</p>
+          <div id="temporal-sequence-summary" aria-live="polite"></div>
+          <div id="temporal-sequence-list" class="temporal-sequence-list"></div>
+          <p class="association-footnote">“Dia anterior” e “dia seguinte” significam datas do calendário, não as horas imediatamente antes ou depois do acontecimento. O dia adjacente pode ficar fora do período selecionado. Ausência de registro não significa ausência de algo vivido. A sequência não estabelece causa e efeito.</p>
+        </article>
+        <article class="card repeated-expressions-card">
+          <div class="card-heading"><div><span class="section-kicker">RECORRÊNCIAS NOS RELATOS</span><h2>Expressões que se repetem</h2></div></div>
+          <p class="association-intro">Mostra frases dos momentos que apareceram em mais de um dia. Abra cada expressão para comparar o contexto completo antes, durante e depois de cada ocorrência.</p>
+          <div id="repeated-expression-summary" aria-live="polite"></div>
+          <div id="repeated-expression-list" class="repeated-expression-list"></div>
+          <p class="association-footnote">A comparação é literal: ignora apenas maiúsculas/minúsculas e espaços repetidos. Acentos, pontuação e palavras diferentes não são agrupados. Uma frase precisa aparecer em pelo menos dois dias distintos; repetir várias vezes no mesmo dia não basta. Cada sequência mostra os registros adjacentes disponíveis e todos os momentos do dia correspondente. Isso não é uma interpretação automática nem prova de causa.</p>
+        </article>
+        <p class="analysis-note">Os dados mostram o que foi registrado neste período. A frequência de um marcador não mede a intensidade nem prova causa. A ausência de registro não é interpretada como humor, energia ou comportamento.</p>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settings-title">
+        <div class="page-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h1 id="settings-title">Configurações</h1><p class="subheading">Seu diário deve se adaptar a você.</p></div></div>
+        <article class="card settings-card"><div class="settings-icon">◷</div><div class="settings-copy"><h2>Preferências de registro</h2><p>Os campos são opcionais, exceto o humor. Você pode registrar dias anteriores e editar qualquer registro.</p></div><div class="settings-row"><div><strong>Modo simplificado</strong><p>Reduz informações visuais e mantém o registro essencial.</p></div><label class="switch"><input id="simple-mode" type="checkbox" role="switch" aria-label="Modo simplificado"><span class="switch-slider"></span></label></div></article>
+        <article class="card settings-card sync-card">
+          <div class="settings-icon">⇄</div><div class="settings-copy"><h2>Sincronização entre dispositivos</h2><p>Use a mesma conta no celular e no computador. O diário continua funcionando offline; a sincronização acontece quando houver conexão.</p></div>
+          <div id="sync-status" class="sync-status" role="status" aria-live="polite">Sincronização ainda não configurada neste dispositivo.</div>
+          <form id="sync-auth-form" class="sync-auth-form">
+            <label class="sync-field"><span>E-mail</span><input id="sync-email" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
+            <label class="sync-field"><span>Senha da conta</span><input id="sync-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Pelo menos 8 caracteres"></label>
+            <div class="sync-actions"><button class="button button-primary" id="sync-login" type="submit">Entrar</button><button class="button button-secondary" id="sync-signup" type="button">Criar conta</button></div>
+          </form>
+          <div id="sync-account-panel" hidden>
+            <p id="sync-account-label" class="sync-account-label"></p>
+            <label class="sync-field"><span>Frase de recuperação da sincronização</span><input id="sync-passphrase" type="password" autocomplete="off" minlength="12" maxlength="256" placeholder="Crie uma frase longa e exclusiva"></label>
+            <p class="field-help">Use a mesma frase em todos os dispositivos. Ela não é enviada ao Supabase. Guarde-a em local seguro: sem ela, não será possível descriptografar os dados em um novo aparelho.</p>
+            <div class="sync-actions"><button class="button button-primary" id="sync-enable" type="button">Ativar / sincronizar</button><button class="button button-secondary" id="sync-now" type="button">Sincronizar agora</button><button class="button button-quiet" id="sync-logout" type="button">Sair da conta</button></div>
+          </div>
+          <p class="sync-privacy-note">O conteúdo é criptografado antes do envio. A senha da conta e a frase de recuperação têm funções diferentes. Mantenha também seus backups JSON.</p>
+        </article>
+        <article class="card settings-card"><div class="settings-icon">⇅</div><div class="settings-copy"><h2>Seus dados</h2><p>Faça cópias de segurança regularmente. Os dados permanecem neste navegador e podem ser apagados ao limpar os dados do site.</p></div><div class="settings-actions"><button class="button button-secondary" id="export-data">Backup completo (.json)</button><button class="button button-secondary" id="export-csv">Exportar planilha (.csv)</button><label class="button button-secondary file-button" for="import-file">Importar cópia de segurança<input id="import-file" type="file" accept="application/json,.json" hidden></label></div></article>
+        <article class="card settings-card danger-card"><div class="settings-icon">!</div><div class="settings-copy"><h2>Apagar todos os registros</h2><p>Esta ação remove permanentemente os registros armazenados neste navegador. Exporte uma cópia antes, se quiser preservá-los.</p></div><button class="button button-danger" id="clear-data">Apagar meus dados</button></article>
+        <p class="settings-footnote">Trama · versão <span id="app-version">0.13.0</span> · Seus registros permanecem locais e, se ativado, são sincronizados de forma criptografada. Este aplicativo não substitui acompanhamento profissional.</p>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Navegação inferior">
+      <button class="mobile-nav-link active" data-view="home"><span>⌂</span>Início</button>
+      <button class="mobile-nav-link" data-view="entry"><span>＋</span>Registrar</button>
+      <button class="mobile-nav-link" data-view="history"><span>▦</span>Histórico</button>
+      <button class="mobile-nav-link" data-view="insights"><span>⌁</span>Evolução</button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="record-dialog" class="record-dialog"><div id="record-dialog-content"></div><div class="dialog-actions"><button class="button button-secondary" type="button" id="dialog-edit">Editar</button><button class="button button-danger" type="button" id="dialog-delete">Apagar</button><form method="dialog"><button class="button button-quiet">Fechar</button></form></div></dialog>
+  <script src="sync.js" defer></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
