@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'diario-humor-contexto-v1';
-const APP_VERSION = '0.13.0';
+const APP_VERSION = '0.14.0';
 const DATA_VERSION = 3;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
@@ -117,6 +117,10 @@ function loadRecords() {
 
 function persist(nextRecords = records) {
   try {
+    if (window.TramaSync?.canWriteLocal && !window.TramaSync.canWriteLocal()) {
+      showToast('Aguarde a troca de conta terminar antes de alterar os registros.');
+      return false;
+    }
     const previousRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"records":[]}').records || [];
     window.TramaSync?.localChanged(nextRecords, previousRecords);
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
