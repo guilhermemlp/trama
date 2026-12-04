@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Testes do Trama</title></head>
 <body>
-  <h1>Verificação funcional — Trama v0.14.1</h1>
+  <h1>Verificação funcional — Trama v0.14.2</h1>
   <pre id="out">INICIANDO…</pre>
   <iframe id="app" title="Aplicativo em teste" style="width:1200px;height:900px;border:0"></iframe>
   <script>
@@ -42,7 +42,7 @@
     win.print = () => { win.__printed = true; };
     await new Promise(resolve => setTimeout(resolve, 180));
 
-    assert('Versão 0.14.1 carregada', doc.querySelector('#app-version').textContent === '0.14.1');
+    assert('Versão 0.14.2 carregada', doc.querySelector('#app-version').textContent === '0.14.2');
     assert('Identidade Trama aplicada', doc.title === 'Trama — Humor e contexto' && doc.querySelector('.brand strong')?.textContent.trim() === 'trama');
     assert('Painel de sincronização está disponível', Boolean(doc.querySelector('#sync-auth-form')) && Boolean(doc.querySelector('#sync-account-panel')));
     assert('Login não exige OTP ou link mágico', doc.querySelector('#sync-password')?.type === 'password' && doc.querySelector('#sync-email')?.type === 'email');
@@ -173,7 +173,7 @@
     assert('Relatório inclui expressões recorrentes e contexto', doc.querySelector('#print-report')?.textContent.includes('Expressões que se repetem') && doc.querySelector('#print-report')?.textContent.includes('Preciso resolver agora'));
     assert('Relatório inclui sequência completa das recorrências', doc.querySelector('#print-report')?.textContent.includes('Explorar sequência') && doc.querySelector('#print-report')?.textContent.includes('Antes · dia anterior') && doc.querySelector('#print-report')?.textContent.includes('Depois · dia seguinte'));
     assert('Script de sincronização está carregado', Boolean(doc.querySelector('script[src="sync.js"]')));
-    assert('Backup e exportações usam a marca Trama', doc.querySelector('#app-version')?.textContent === '0.14.1' && doc.title.includes('Trama'));
+    assert('Backup e exportações usam a marca Trama', doc.querySelector('#app-version')?.textContent === '0.14.2' && doc.title.includes('Trama'));
     assert('Relatório informa limites e natureza descritiva', doc.querySelector('#print-report')?.textContent.includes('Não constitui avaliação'));
     win.dispatchEvent(new win.Event('afterprint'));
     assert('Relatório limpa o conteúdo temporário após impressão', !doc.querySelector('#print-report'));
