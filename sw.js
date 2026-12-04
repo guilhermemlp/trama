@@ -1,4 +1,4 @@
-const CACHE = 'trama-static-v15';
+const CACHE = 'trama-static-v16';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './sync.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
