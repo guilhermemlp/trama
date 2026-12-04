@@ -1,6 +1,6 @@
 # Trama — Humor e contexto
 
-Versão 0.13.0 de um diário pessoal de humor e contexto, com armazenamento local-first e sincronização criptografada opcional via Supabase. O nome Trama representa os fios que podem ligar situações, pensamentos, emoções, respostas e consequências ao longo do tempo — sem presumir que exista uma explicação única para eles.
+Versão 0.14.0 de um diário pessoal de humor e contexto, com armazenamento local-first e sincronização criptografada opcional via Supabase. O nome Trama representa os fios que podem ligar situações, pensamentos, emoções, respostas e consequências ao longo do tempo — sem presumir que exista uma explicação única para eles.
 
 ## Executar localmente
 
@@ -39,11 +39,11 @@ A identidade Trama mantém a paleta suave já usada pelo projeto: verde-sálvia 
 
 - Sem ativar a sincronização, os dados ficam apenas no armazenamento local do navegador. Limpar os dados do site pode apagá-los; mantenha backups JSON.
 - Com sincronização, os dados enviados ao Supabase ficam cifrados no cliente; o servidor guarda ciphertext, salt e IV. A frase de recuperação não é transmitida.
-- A sessão de autenticação fica neste navegador; cada aparelho exige um login inicial. Sair remove a sessão local, mas não apaga os registros locais nem a cópia remota.
+- A sessão de autenticação fica neste navegador; cada aparelho exige um login inicial. Os registros e a chave de criptografia local são separados por conta neste dispositivo. Sair encerra a sessão, sem apagar os registros locais nem a cópia remota.
 - Guarde a frase de recuperação fora do dispositivo. Se perdê-la e não houver uma cópia local já desbloqueada, os dados remotos não poderão ser recuperados.
 - O acesso offline continua disponível. Alterações feitas offline são enviadas quando a conexão voltar e a sessão continuar válida.
 - O conteúdo local não é criptografado pelo Trama. Proteja o aparelho e a conta do sistema operacional.
-- O aplicativo não envia os dados a um servidor e não substitui acompanhamento profissional.
+- O aplicativo não envia registros ao servidor quando a sincronização está desativada. Quando ativada, somente o conteúdo criptografado é enviado ao Supabase. O aplicativo não substitui acompanhamento profissional.
 - As recorrências são comparações literais, não interpretação semântica. Textos parecidos escritos de formas diferentes não são agrupados.
 - “Antes” e “depois” referem-se a datas do calendário, não a horários exatos. Dias sem registro são apresentados como ausência de informação, não como ausência de experiência.
 - As sequências descrevem o contexto registrado e não estabelecem causa ou efeito.
@@ -51,6 +51,13 @@ A identidade Trama mantém a paleta suave já usada pelo projeto: verde-sálvia 
 ## Compatibilidade de dados
 
 O formato de dados continua na versão 3. A chave de armazenamento local foi mantida para que os registros e as preferências existentes sejam preservados ao atualizar o projeto. Backups anteriores continuam compatíveis; registros antigos recebem uma lista de momentos vazia.
+
+## Sincronização e concorrência
+
+- Cada conta tem seu próprio conjunto de registros locais e sua própria chave criptográfica no IndexedDB.
+- Ao alternar de conta no mesmo navegador, o conjunto local anterior é preservado e o conjunto da conta seguinte é carregado sem mesclagem automática.
+- A gravação remota usa `trama_sync_save_v1` com revisão esperada. Uma gravação concorrente desatualizada é rejeitada e o cliente tenta reler e mesclar até três vezes.
+- A sessão é renovada usando Web Locks quando disponíveis, reduzindo corridas de refresh entre abas. Navegadores sem Web Locks usam fallback sem coordenação distribuída.
 
 ## Verificação funcional
 
