@@ -256,7 +256,7 @@
         session = { ...data, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600) };
         writeJson(AUTH_KEY, session);
       } else {
-        status('Cadastro iniciado. Verifique seu e-mail para confirmar a conta; depois entre por aqui.', 'ok');
+        status('Solicitação de cadastro recebida. Se for uma conta nova, verifique seu e-mail; se já tiver conta, use Entrar com sua senha.', 'ok');
         return;
       }
     } else {
