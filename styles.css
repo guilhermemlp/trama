@@ -365,3 +365,138 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* Sincronização segura — Trama 0.13.0 */
 .sync-status{margin:14px 0;padding:11px 13px;border-radius:10px;background:#f1efe8;color:#69736a;font-size:11px;line-height:1.55}.sync-status.ok{background:#e9f0ec;color:#3f6256}.sync-status.warn{background:#f7f0e5;color:#856b45}.sync-status.error{background:#f8eae7;color:#984f49}.sync-auth-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.sync-field{display:grid;gap:6px;color:#69736a;font-size:11px}.sync-field input{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sync-auth-form .sync-actions{grid-column:1/-1;margin:0}.sync-account-label{font-size:12px;color:var(--accent-dark);font-weight:700}.sync-privacy-note{font-size:10px;line-height:1.6;color:var(--muted);margin:14px 0 0}.sync-card [hidden]{display:none!important}@media(max-width:760px){.sync-auth-form{grid-template-columns:1fr}.sync-auth-form .sync-actions{grid-column:auto}.sync-actions .button{flex:1;min-width:120px}}
+
+
+/* Trama 0.14.1 — layout responsivo da sincronização */
+.sync-card {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+
+.sync-card > .sync-status,
+.sync-card > .sync-auth-form,
+.sync-card > #sync-account-panel,
+.sync-card > .sync-privacy-note {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.sync-card .settings-copy {
+  min-width: 0;
+}
+
+.sync-status {
+  overflow-wrap: anywhere;
+}
+
+.sync-auth-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  width: 100%;
+  min-width: 0;
+}
+
+.sync-field {
+  min-width: 0;
+}
+
+.sync-field input {
+  display: block;
+  min-height: 42px;
+  max-width: 100%;
+}
+
+.sync-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sync-actions .button {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.sync-auth-form .sync-actions {
+  grid-column: 1 / -1;
+}
+
+#sync-account-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+#sync-account-panel[hidden] {
+  display: none !important;
+}
+
+#sync-account-label {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#sync-account-panel .sync-field {
+  width: 100%;
+}
+
+#sync-account-panel .field-help {
+  max-width: 72ch;
+  margin: -3px 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sync-privacy-note {
+  max-width: 78ch;
+}
+
+@media (max-width: 760px) {
+  .sync-card {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 11px;
+    padding: 18px 15px;
+  }
+
+  .sync-card .settings-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sync-auth-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    margin: 13px 0;
+  }
+
+  .sync-auth-form .sync-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #sync-account-panel {
+    gap: 11px;
+  }
+
+  #sync-account-panel .sync-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sync-actions .button {
+    padding: 11px 10px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sync-auth-form .sync-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
